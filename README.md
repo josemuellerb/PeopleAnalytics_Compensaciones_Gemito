@@ -1,22 +1,28 @@
-# People Analytics Data Warehouse — Gemito Consultancy MVP
+# People Analytics & Compensaciones — Gemito Consultancy
 
-> *"Las mejores decisiones sobre personas no vienen de la intuición. Vienen de datos bien ordenados, bien entendidos y bien visualizados."*
+> Data Warehouse de RRHH (PostgreSQL · modelo estrella) con análisis en Excel y Power BI.
+
+> *"Las mejores decisiones se originan de datos bien ordenados, bien entendidos y bien visualizados."*
+
+---
+
+> **Aviso:** Gemito Consultancy es una empresa ficticia. Todos los datos
+> (colaboradores, nombres, documentos, salarios, evaluaciones) son sintéticos,
+> generados para este proyecto. No corresponden a personas ni empresas reales.
 
 ---
 
 ## ¿Por qué existe este proyecto?
 
-Soy estudiante de Psicología en la **Universidad Nacional Mayor de San Marcos (UNMSM)** con prácticas activas en el área de Compensaciones de TCS Perú. Mi meta profesional es clara: trabajar en **People Analytics**, el campo donde la psicología organizacional y los datos se encuentran para tomar mejores decisiones sobre las personas en las organizaciones.
+Soy egresado de Psicología de la **Universidad Nacional Mayor de San Marcos (UNMSM)**, con prácticas en el área de Compensaciones de TCS Perú. Mi objetivo es especializarme en **compensaciones** y en **people analytics**: interpretar los datos de la manera correcta para sostener mejores decisiones sobre las personas.
 
-Este proyecto nace de una convicción simple: **para analizar datos, primero tienes que saber trabajar con ellos**. Ordenarlos. Estructurarlos. Entender de dónde vienen y hacia dónde van. Antes de construir un dashboard o entrenar un modelo predictivo, necesitas una base de datos que tenga sentido.
-
-Este es mi **primer MVP de Data Warehouse**, construido desde cero aplicando la **Metodología Kimball** sobre PostgreSQL. No soy ingeniero de datos — soy un analítico que cree en la propuesta de People Analytics y que está construyendo las bases técnicas para llegar a donde quiere llegar: **diseñar e implementar modelos predictivos de KPIs de RRHH** que ayuden a las organizaciones a anticipar la rotación, optimizar la compensación y desarrollar el talento con evidencia.
+Para analizar datos, primero hay que saber ordenarlos y estructurarlos. Por eso construí desde cero un **Data Warehouse de RRHH** con la **Metodología Kimball** sobre PostgreSQL, y sobre él desarrollo análisis en Excel y Power BI.
 
 ---
 
 ## El modelo
 
-**Gemito Consultancy** es una empresa de consultoría ficticia de 500 colaboradores. Su Data Warehouse de RRHH cubre 5 años de operaciones (2022–2026) y está diseñado para responder las preguntas que los gerentes hacen pero que los sistemas de RRHH tradicionales no tienen listas:
+**Gemito Consultancy** es una empresa de consultoría ficticia de 500 colaboradores. Su Data Warehouse de RRHH cubre 4.5 años de operaciones (enero 2022 – junio 2026) y está diseñado para responder las preguntas que los gerentes hacen pero que los sistemas de RRHH tradicionales no tienen listas:
 
 - ¿Cuánto le cuesta realmente un colaborador a la empresa?
 - ¿Quiénes están por debajo de su banda salarial y cuánto?
@@ -28,11 +34,11 @@ Este es mi **primer MVP de Data Warehouse**, construido desde cero aplicando la 
 
 ## Métricas del modelo
 
-| | | | |
-|:---:|:---:|:---:|:---:|
-| **10** | **500** | **~53,000** | **5 años** |
-| Tablas Star Schema | Colaboradores | Filas estimadas | Cobertura temporal |
-| 6 dims · 4 facts | Plazas autorizadas | Entre las 4 facts | 2022 → 2026 |
+|                    |                    |                   |                    |
+|:------------------:|:------------------:|:-----------------:|:------------------:|
+| **10**             | **500**            | **~53,000**       | **~4.5 años**      |
+| Tablas Star Schema | Colaboradores      | Filas estimadas   | Cobertura temporal |
+| 6 dims · 4 facts   | Plazas autorizadas | Entre las 4 facts | 2022 → jun 2026    |
 
 ---
 
@@ -209,74 +215,26 @@ erDiagram
 
 El modelo está diseñado para que cada tabla tenga una responsabilidad única e irremplazable. No hay redundancia — si una tabla falta, un eje de análisis completo desaparece.
 
-| Tabla | Propósito |
-|---|---|
-| `dim_Asociados` | El **quién**. Maestro biográfico del colaborador. Sin esta tabla no hay identidad: no se puede segmentar por género, generación, nivel educativo ni trayectoria. Es el eje de toda análisis individual. |
-| `dim_Calendario` | El **cuándo**. Eje temporal que habilita toda inteligencia de tiempo en Power BI: comparaciones mes a mes, año contra año, análisis semanal de ausentismo y cierre de trimestres. Sin ella no hay tendencia, solo instantáneas. |
-| `dim_Piramide` | El **qué puesto**. Catálogo de los 57 cargos de Gemito con sus bandas salariales y dotación autorizada. Habilita el Compa-ratio, la detección de puestos fuera de banda y el análisis de brechas de headcount por nivel jerárquico. |
-| `dim_Operaciones` | El **dónde opera**. Proyecta el costo de las personas sobre la estructura de proyectos. Sin esta tabla no es posible calcular el margen por proyecto ni identificar qué operación consume más masa salarial. |
-| `dim_Estado_Nomina` | El **estado laboral**. Fuente de verdad única del KPI de Headcount Activo. Distingue entre activos, licencias con y sin goce, cesados y suspendidos. Sin ella el headcount se distorsiona silenciosamente. |
-| `dim_Tipo_Novedad` | El **tipo de evento**. Catálogo que clasifica cada movimiento de RRHH: ingreso, cese, promoción, transferencia, cambio salarial. Sin él no es posible segmentar la rotación ni analizar la movilidad interna. |
-| `fact_Planilla` | El **corazón financiero**. Registra la compensación mensual de cada colaborador. Habilita la masa salarial, el CTC, el Compa-ratio y el FTE normalizado. Es el snapshot que permite ver el estado exacto de la nómina en cualquier mes del horizonte 2022–2026. |
-| `fact_Novedades` | La **bitácora de eventos**. Registra cada movimiento que cambia el estado de un colaborador: ingresos, ceses, ascensos, transferencias. Habilita la tasa de rotación, el análisis de movilidad interna y la trazabilidad de cascadas de cese. |
-| `fact_Ausentismo` | El **registro de ausencias**. Granularidad diaria para un análisis preciso. Habilita el Factor Bradford (ausentismo recurrente), la tasa por tipo de ausencia y el impacto por proyecto. Sin esta tabla el ausentismo es invisible. |
-| `fact_Desarrollo_Talento` | El **termómetro del talento**. Registra el performance trimestral y las horas de capacitación por tipo. Permite cruzar inversión en desarrollo con calificación, identificar quiénes mejoran tras una promoción y detectar perfiles de alto potencial. |
+| Tabla                     | Propósito                                                                                                                                                                                                                                                                  |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `dim_Asociados`           | El **quién**. Maestro biográfico del colaborador. Sin esta tabla no hay identidad: no se puede segmentar por género, generación, nivel educativo ni trayectoria. Es el eje de toda análisis individual.                                                                    |
+| `dim_Calendario`          | El **cuándo**. Eje temporal que habilita toda inteligencia de tiempo en Power BI: comparaciones mes a mes, año contra año, análisis semanal de ausentismo y cierre de trimestres. Sin ella no hay tendencia, solo instantáneas.                                            |
+| `dim_Piramide`            | El **qué puesto**. Catálogo de los 57 cargos de Gemito con sus bandas salariales y dotación autorizada. Habilita el Compa-ratio, la detección de puestos fuera de banda y el análisis de brechas de headcount por nivel jerárquico.                                        |
+| `dim_Operaciones`         | El **dónde opera**. Proyecta el costo de las personas sobre la estructura de proyectos. Sin esta tabla no es posible calcular el margen por proyecto ni identificar qué operación consume más masa salarial.                                                               |
+| `dim_Estado_Nomina`       | El **estado laboral**. Fuente de verdad única del KPI de Headcount Activo. Distingue entre activos, licencias con y sin goce, cesados y suspendidos. Sin ella el headcount se distorsiona silenciosamente.                                                                 |
+| `dim_Tipo_Novedad`        | El **tipo de evento**. Catálogo que clasifica cada movimiento de RRHH: ingreso, cese, promoción, transferencia, cambio salarial. Sin él no es posible segmentar la rotación ni analizar la movilidad interna.                                                              |
+| `fact_Planilla`           | El **corazón financiero**. Registra la compensación mensual de cada colaborador. Habilita la masa salarial, el CTC, el Compa-ratio y el FTE normalizado. Es el snapshot que permite ver el estado exacto de la nómina en cualquier mes del horizonte ene 2022 – jun 2026. |
+| `fact_Novedades`          | La **bitácora de eventos**. Registra cada movimiento que cambia el estado de un colaborador: ingresos, ceses, ascensos, transferencias. Habilita la tasa de rotación, el análisis de movilidad interna y la trazabilidad de cascadas de cese.                              |
+| `fact_Ausentismo`         | El **registro de ausencias**. Granularidad diaria para un análisis preciso. Habilita el Factor Bradford (ausentismo recurrente), la tasa por tipo de ausencia y el impacto por proyecto. Sin esta tabla el ausentismo es invisible.                                        |
+| `fact_Desarrollo_Talento` | El **termómetro del talento**. Registra el performance trimestral y las horas de capacitación por tipo. Permite cruzar inversión en desarrollo con calificación, identificar quiénes mejoran tras una promoción y detectar perfiles de alto potencial.                     |
 
 ---
 
-## KPIs habilitados
+## Limitaciones conocidas
 
-### Compensaciones y Costos
-| KPI | Descripción |
-|---|---|
-| Masa Salarial | Suma total de salarios base del período |
-| Costo Total Empleador (CTC) | Salario base + bono variable + horas extras + beneficios |
-| Compa-ratio | Posición del salario del colaborador dentro de su banda salarial |
-| FTE Normalizado | Costo ajustado por tipo de jornada laboral |
-| Colaboradores fuera de banda | Empleados cuyo salario está por encima o debajo de su banda |
-| Variación de masa salarial MoM | Comparación de masa salarial entre meses consecutivos |
-| Costo por proyecto | Masa salarial asignada a cada operación del portafolio |
-| Margen de proyecto | Diferencia entre meta de facturación y costo de nómina asignado |
-
-### Headcount y Estructura
-| KPI | Descripción |
-|---|---|
-| Headcount Activo | Colaboradores con estado laboral activo en el período |
-| Headcount por nivel jerárquico | Distribución de plazas ocupadas vs autorizadas por nivel |
-| Vacantes abiertas | Brecha entre plazas autorizadas y headcount real |
-| FTE Total | Suma de factores de tiempo completo del período |
-| Span of Control | Número de reportes directos promedio por supervisor |
-| Headcount por proyecto | Colaboradores asignados a cada operación activa |
-
-### Rotación y Movimientos
-| KPI | Descripción |
-|---|---|
-| Tasa de rotación | Ceses sobre headcount promedio del período |
-| Rotación voluntaria vs involuntaria | Segmentación de ceses por tipo de novedad |
-| Movilidad interna | Ascensos y transferencias sobre headcount activo |
-| Tiempo promedio en el puesto | Tenure promedio antes de un movimiento |
-| Tasa de retención | Complemento de la tasa de rotación |
-| Cascadas de cese | Eventos secundarios generados por un cese (cambio de supervisor) |
-
-### Ausentismo
-| KPI | Descripción |
-|---|---|
-| Días hábiles perdidos | Total de días de ausentismo por período y segmento |
-| Tasa de ausentismo | Días perdidos sobre días laborables totales del período |
-| Factor Bradford | Índice de ausentismo recurrente: penaliza episodios frecuentes sobre episodios largos |
-| Ausentismo por tipo | Distribución entre vacaciones, licencias médicas y faltas injustificadas |
-| Ausentismo por proyecto | Impacto del ausentismo en cada operación activa |
-| Colaboradores con alto Bradford | Identificación de perfiles con patrón de ausentismo recurrente |
-
-### Desarrollo y Talento
-| KPI | Descripción |
-|---|---|
-| Performance trimestral promedio | Calificación media por colaborador, área y nivel jerárquico |
-| Distribución por categoría de desempeño | Proporción de Alto / Medio / Bajo desempeño |
-| Horas de capacitación por tipo | Inversión en liderazgo, técnica, habilidades blandas, compliance, idiomas y seguridad |
-| Horas de capacitación per cápita | Promedio de horas invertidas por colaborador |
-| Impacto de promoción en performance | Variación de calificación trimestral antes y después de un ascenso |
-| Correlación capacitación-performance | Relación entre horas de desarrollo y calificación obtenida |
+- **No distingue rotación voluntaria de involuntaria.** El modelo registra la fecha de cese (`Fecha_Cese`) y el evento de cese, pero no el motivo. Está previsto agregarlo en una fase posterior (`dim_Attrition`).
+- **Sin filas de proyección.** La columna `Es_Proyeccion` de `fact_Planilla` está prevista para cortes de planilla, pero hoy todos los registros son datos simulados cerrados (hasta junio 2026).
+- **Datos 100 % sintéticos.** Los resultados de los análisis sirven para demostrar método, no para sacar conclusiones sobre empresas reales.
 
 ---
 
@@ -298,55 +256,18 @@ El modelo está diseñado para que cada tabla tenga una responsabilidad única e
                fact_Desarrollo_Talento
 ```
 
-| Tabla | Tipo | Patrón | Granularidad |
-|---|---|---|---|
-| `dim_Asociados` | Dimensión maestra | SCD Tipo 1 | 1 fila / colaborador |
-| `dim_Calendario` | Dimensión temporal | Estática | 1 fila / día · 1.826 días |
-| `dim_Piramide` | Dimensión catálogo | SCD Tipo 1 | 57 puestos + 1 dummy |
-| `dim_Operaciones` | Dimensión catálogo | SCD Tipo 1 | 10 proyectos + Back-Office + dummy |
-| `dim_Estado_Nomina` | Dominio cerrado | Estática | 5 estados fijos |
-| `dim_Tipo_Novedad` | Dominio cerrado | Estática | 8 tipos de evento |
-| `fact_Planilla` | Hechos | Periodic Snapshot | 1 fila / empleado / mes |
-| `fact_Novedades` | Hechos | Transaccional | 1 fila / evento de RRHH |
-| `fact_Ausentismo` | Hechos | Daily Snapshot | 1 fila / día de ausencia |
-| `fact_Desarrollo_Talento` | Hechos | Periodic Snapshot | 1 fila / empleado / trimestre |
-
----
-
-## Estructura del repositorio
-
-```
-People_Analytics_GemitoConsultancy/
-│
-├── Estructura SQL/
-│   ├── DDL V1.1. Dim_Asociados.sql
-│   ├── DDL V1.2. Dim_Calendario.sql
-│   ├── DDL V1.3. Dim_Piramide.sql
-│   ├── DDL V1.4. Dim_Operaciones.sql
-│   ├── DDL V1.5. Fact_Planilla.sql
-│   ├── DDL V1.6. Dim_EstadoNomina.sql
-│   ├── DDL V1.7. Fact_Novedades.sql
-│   ├── DDL V1.8. Dim_TipoNovedad.sql
-│   ├── DDL V1.9. Fact_Ausentismo.sql
-│   └── DDL V2.1. Fact_DesarrolloTalento.sql
-│
-├── Docs/
-│   ├── 01_arquitectura_general.md       ← Visión estructural del modelo completo
-│   ├── 02_dim_Asociados.md
-│   ├── 03_dim_Calendario.md
-│   ├── 04_dim_Piramide.md
-│   ├── 05_dim_Operaciones.md
-│   ├── 06_dim_EstadoNomina.md
-│   ├── 07_dim_TipoNovedad.md
-│   ├── 08_fact_Planilla.md              ← KPIs, medidas DAX, reglas ETL
-│   ├── 09_fact_Novedades.md             ← Cascada padre/hijo
-│   ├── 10_fact_Ausentismo.md            ← Factor Bradford
-│   ├── 11_fact_DesarrolloTalento.md
-│   ├── 12_decisiones_arquitectura.md    ← Excepciones, deuda técnica, roadmap
-│   └── Project_log.md
-│
-└── README.md
-```
+| Tabla                     | Tipo               | Patrón            | Granularidad                       |
+|---------------------------|--------------------|-------------------|------------------------------------|
+| `dim_Asociados`           | Dimensión maestra  | SCD Tipo 1        | 1 fila / colaborador               |
+| `dim_Calendario`          | Dimensión temporal | Estática          | 1 fila / día · 1.826 días          |
+| `dim_Piramide`            | Dimensión catálogo | SCD Tipo 1        | 57 puestos + 1 dummy               |
+| `dim_Operaciones`         | Dimensión catálogo | SCD Tipo 1        | 10 proyectos + Back-Office + dummy |
+| `dim_Estado_Nomina`       | Dominio cerrado    | Estática          | 5 estados fijos                    |
+| `dim_Tipo_Novedad`        | Dominio cerrado    | Estática          | 8 tipos de evento                  |
+| `fact_Planilla`           | Hechos             | Periodic Snapshot | 1 fila / empleado / mes            |
+| `fact_Novedades`          | Hechos             | Transaccional     | 1 fila / evento de RRHH            |
+| `fact_Ausentismo`         | Hechos             | Daily Snapshot    | 1 fila / día de ausencia           |
+| `fact_Desarrollo_Talento` | Hechos             | Periodic Snapshot | 1 fila / empleado / trimestre      |
 
 ---
 
@@ -364,68 +285,80 @@ Diseño, construcción y documentación completa del Data Warehouse.
 
 ---
 
-### ⏳ Etapa 2 — Datos sintéticos y Power BI · *Junio → Septiembre 2026*
+### ✅ Etapa 2 — Datos sintéticos · *Junio 2026*
 
-Poblar el modelo y construir la capa de visualización.
+Poblar el modelo con datos coherentes.
 
-- Scripts de generación de datos sintéticos coherentes (2022–2026)
-- Validación de integridad referencial completa post-carga
-- Modelo semántico en Power BI con relaciones activas e inactivas
-- Medidas DAX: Headcount, CTC, Compa-ratio, Bradford, Performance
-- 4 dashboards: Ejecutivo · Compensaciones · Ausentismo · Desarrollo
-- Publicación en Power BI Service
+- Datos sintéticos generados y cargados en las 10 tablas (ene 2022 – jun 2026)
+- Validación de integridad referencial post-carga
 
 ---
 
-### ⏳ Etapa 3 — Modelos predictivos y SCD Tipo 2 · *Noviembre 2026 → Enero 2027*
+### 🔄 MVP actual — Excel y Power BI · *Diciembre 2026 →*
 
-El objetivo final del proyecto: anticipar, no solo describir.
+Demostrar análisis de RRHH sobre los datos del modelo.
 
-- Activación SCD Tipo 2 en `dim_Piramide` con surrogate key
-- `dim_Attrition` con motivos de cese y flag Regrettable Loss
-- EDA sobre datos del modelo con Python + Pandas + Seaborn
-- **Modelo predictivo de attrition** con Regresión Logística y sklearn
-- Interpretación ejecutiva de resultados en lenguaje de negocio
+**Objetivo 1 · Excel**
+- Consolidar una hoja de cálculo del proyecto a partir de la sábana de datos
+- Fórmulas, tablas dinámicas y análisis de los datos
+
+**Objetivo 2 · Power BI**
+- Modelo semántico con los datos actuales (conexión ya establecida)
+- Medidas DAX iniciales: Headcount, Masa Salarial, Compa-ratio
+- Visualizaciones simples y cruce de datos en busca de hallazgos
+
+---
+
+### ⏳ Fases posteriores
+
+- **Hallazgos y medidas:** proponer medidas para la empresa a partir de los hallazgos y simular su impacto a 6 meses
+- **Módulo de Compensaciones especializado:** estructura organizacional básica de compensaciones y ampliación del módulo
+- **Visualización final** en Excel y Power BI con el módulo de Compensaciones
+- **Extracción de datos con SQL**
+- **Largo plazo (sin fecha):** `dim_Attrition` con motivos de cese, SCD Tipo 2 en `dim_Piramide`, EDA y modelo predictivo de attrition con Python
 
 ---
 
 ## Estado actual del proyecto
 
-| Entregable | Estado |
-|---|---|
-| DDL `dim_Asociados` | ✅ Completado |
-| DDL `dim_Calendario` | ✅ Completado |
-| DDL `dim_Piramide` | ✅ Completado |
-| DDL `dim_Operaciones` | ✅ Completado |
-| DDL `dim_Estado_Nomina` | ✅ Completado |
-| DDL `dim_Tipo_Novedad` | ✅ Completado |
-| DDL `fact_Planilla` | ✅ Completado |
-| DDL `fact_Novedades` | ✅ Completado |
-| DDL `fact_Ausentismo` | ✅ Completado |
-| DDL `fact_Desarrollo_Talento` | ✅ Completado |
-| Documentación individual por tabla (10 docs) | ✅ Completado |
-| Arquitectura general + decisiones de diseño | ✅ Completado |
-| Auditoría de consistencia interna | ✅ Completado |
-| Scripts de datos sintéticos | 🔜 Etapa 2 |
-| Modelo semántico Power BI | 🔜 Etapa 2 |
-| Dashboards (4) | 🔜 Etapa 2 |
-| Modelo predictivo de attrition | ⏸ Etapa 3 |
+| Entregable                                   | Estado                              |
+|----------------------------------------------|-------------------------------------|
+| DDL `dim_Asociados`                          | ✅ Completado                        |
+| DDL `dim_Calendario`                         | ✅ Completado                        |
+| DDL `dim_Piramide`                           | ✅ Completado                        |
+| DDL `dim_Operaciones`                        | ✅ Completado                        |
+| DDL `dim_Estado_Nomina`                      | ✅ Completado                        |
+| DDL `dim_Tipo_Novedad`                       | ✅ Completado                        |
+| DDL `fact_Planilla`                          | ✅ Completado                        |
+| DDL `fact_Novedades`                         | ✅ Completado                        |
+| DDL `fact_Ausentismo`                        | ✅ Completado                        |
+| DDL `fact_Desarrollo_Talento`                | ✅ Completado                        |
+| Documentación individual por tabla (10 docs) | ✅ Completado                        |
+| Arquitectura general + decisiones de diseño  | ✅ Completado                        |
+| Auditoría de consistencia interna            | ✅ Completado                        |
+| Datos sintéticos cargados (10 tablas)        | ✅ Completado                        |
+| Hoja de cálculo en Excel (MVP)               | 🔄 En desarrollo                     |
+| Modelo semántico Power BI                    | 🔄 Conectado · medidas DAX pendientes |
+| Dashboards Power BI                          | 🔄 En desarrollo                     |
+| Módulo de Compensaciones especializado       | ⏳ Fase posterior                    |
+| Modelo predictivo de attrition               | ⏸ Largo plazo                       |
 
 ---
 
 ## Stack técnico
 
-| Componente | Tecnología | Etapa |
-|---|---|---|
-| Motor de base de datos | PostgreSQL | 1 · 2 · 3 |
-| Metodología de modelado | Kimball Star Schema | 1 |
-| Scripts DDL | SQL | 1 |
-| Generación de datos sintéticos | SQL | 2 |
-| Visualización | Power BI Desktop + Service | 2 |
-| Lenguaje de medidas | DAX | 2 |
-| Análisis exploratorio | Python · Pandas · Seaborn | 3 |
-| Modelos predictivos | Python · sklearn | 3 |
-| Control de versiones | GitHub | 1 · 2 · 3 |
+| Componente                     | Tecnología                 | Etapa             |
+|--------------------------------|----------------------------|-------------------|
+| Motor de base de datos         | PostgreSQL                 | 1 · 2 · MVP       |
+| Metodología de modelado        | Kimball Star Schema        | 1                 |
+| Scripts DDL                    | SQL                        | 1                 |
+| Generación de datos sintéticos | SQL                        | 2                 |
+| Análisis en hoja de cálculo    | Excel (fórmulas, tablas dinámicas) | MVP       |
+| Visualización                  | Power BI Desktop           | MVP               |
+| Lenguaje de medidas            | DAX                        | MVP               |
+| Análisis exploratorio          | Python · Pandas · Seaborn  | Largo plazo       |
+| Modelos predictivos            | Python · sklearn           | Largo plazo       |
+| Control de versiones           | GitHub                     | Todas             |
 
 ---
 
@@ -444,7 +377,7 @@ Creo que un buen analista no es el que hace todo a mano. Es el que sabe qué her
 ## Autor
 
 **Jose Mueller**
-Estudiante de Psicología · UNMSM · 9no–10mo ciclo
+Egresado de Psicología · UNMSM
 Practicante en Compensaciones · TCS Perú
 Orientado a People Analytics
 
@@ -452,5 +385,5 @@ Orientado a People Analytics
 
 ---
 
-*Gemito Consultancy · People Analytics MVP · Etapa 1 completada · Mayo 2026*
-*Star Schema · Kimball · Postgr
+*Gemito Consultancy · People Analytics & Compensaciones · Etapas 1 y 2 completadas · MVP Excel y Power BI en curso · Diciembre 2026*
+*Star Schema · Kimball · PostgreSQL*
